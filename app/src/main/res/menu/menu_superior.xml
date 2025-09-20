@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menuNumeroControl"
+        android:orderInCategory="100"
+        android:title=""
+        app:showAsAction="ifRoom"/>
+
+    <item
+        android:id="@+id/menuMas"
+        android:orderInCategory="100"
+        android:title="Buscar orden de compra"
+        android:icon="@drawable/ic_baseline_more_vert_24"
+        app:showAsAction="always">
+    <menu>
+        <item
+            android:id="@+id/menuBuscar"
+            android:title="Buscar orden de compra"
+            android:icon="@drawable/ic_baseline_find_in_page_24"/>
+
+        <item
+            android:id="@+id/menuImprimir"
+            android:title="Imprimir ingreso almacen"
+            android:icon="@drawable/ic_baseline_print_24"/>
+
+        <item
+            android:id="@+id/menuExcel"
+            android:title="Generar excel"
+            android:icon="@drawable/ic_baseline_grid_on_24"/>
+
+        <item
+            android:id="@+id/menuGuardarWeb"
+            android:title="Guardar ingreso parcial"
+            android:icon="@drawable/ic_baseline_backup_24"/>
+
+        <item
+            android:id="@+id/menuBorrar"
+            android:title="Eliminar no seleccionados"
+            android:icon="@drawable/ic_baseline_delete_sweep_24"/>
+    </menu>
+
+
+    </item>
+</menu>

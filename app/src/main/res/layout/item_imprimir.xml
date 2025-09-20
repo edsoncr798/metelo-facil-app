@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/contenedor_item_imprimir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/imprimir_txtNumeroDocumento"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="Numero Documento"/>
+
+        <TextView
+            android:id="@+id/imprimir_txtNumeroOrdenCompra"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="Numero Orden de Compra"/>
+
+        <TextView
+            android:id="@+id/imprimir_txtRecepcionado"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:text="Fausto Junior Arias Lopez"/>
+
+        <ImageButton
+            android:id="@+id/imprimir_btnImprimir"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_baseline_print_24"/>
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>

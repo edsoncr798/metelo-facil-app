@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#F8D402</color>
+    <color name="colorPrimaryDark">#FFDC00</color>
+    <color name="colorAccent">#5DBEE9</color>
+    <color name="error">#FF0000</color>
+
+    <color name="disable">#9c9c9c</color>
+</resources>

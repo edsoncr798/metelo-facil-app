@@ -1,0 +1,93 @@
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/activity_login.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/activity_main.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/buscar_orden_compra.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/cantidad_proveedor.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso2.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/fecha_calendario.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_detalle_no_procesado.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_imagen_slider.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_imprimir.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_pendiente.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_sin_procesar.xml" value="0.3087719298245614" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/modificar_cantidad.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/orden_compra_pendientes.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/producto_nuevo.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/progressbar.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/layout/resultado_ingresos_almacen.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/menu/menu_principal.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/Programador/StudioProjects/MeteloFacil/app/src/main/res/menu/menu_superior.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_backup_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_delete_sweep_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_find_in_page_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_more_vert_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_print_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_warning_24.xml" value="0.3828125" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/ic_launcher_foreground.xml" value="0.22135416666666666" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/drawable/icon_selector.xml" value="0.22135416666666666" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/activity_imprimir.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/activity_login.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/activity_main.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/activity_producto_nuevo.xml" value="0.20520833333333333" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/activity_registrar.xml" value="0.28894927536231885" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/buscar_orden_compra.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso.xml" value="0.5" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso2.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/fecha_calendario.xml" value="0.1859375" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_detalle_no_procesado.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_imagen_slider.xml" value="0.20520833333333333" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_imprimir.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra.xml" value="0.5" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_pendiente.xml" value="0.20520833333333333" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_sin_procesar.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_terminado.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/modificar_cantidad.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/orden_compra_pendiente.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/orden_compra_pendientes.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/producto_nuevo.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/progressbar.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/layout/resultado_ingresos_almacen.xml" value="0.25" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/menu/menu_principal.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/menu/menu_superior.xml" value="0.36666666666666664" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.22135416666666666" />
+        <entry key="..\:/Users/farias/AndroidStudioProjects/MeteloFacil/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.22135416666666666" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_backup_24.xml" value="0.2785" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_grid_on_24.xml" value="0.189" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/drawable/ic_baseline_update_24.xml" value="0.2785" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/activity_login.xml" value="0.3333333333333333" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/activity_main.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/activity_registrar.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/buscar_orden_compra.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/cantidad_proveedor.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/detalle_ingreso2.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/fecha_calendario.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_detalle_no_procesado.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_imagen_slider.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_imprimir.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_pendiente.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/item_orden_compra_sin_procesar.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/modificar_cantidad.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/orden_compra_pendientes.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/producto_nuevo.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/progressbar.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/layout/resultado_ingresos_almacen.xml" value="0.322463768115942" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/menu/menu_principal.xml" value="0.18072916666666666" />
+        <entry key="..\:/Users/faust/StudioProjects/MeteloFacil/app/src/main/res/menu/menu_superior.xml" value="0.35572916666666665" />
+      </map>
+    </option>
+  </component>
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_11" project-jdk-name="1.8" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>

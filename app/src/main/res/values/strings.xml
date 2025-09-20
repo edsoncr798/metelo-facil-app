@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Mételo Rápido</string>
+    <string name="key">DNgEOP2fbEW7ozQJ7plKVIJDbvq09Hau5EIwYqhEZmHSavmPYlr86EoV2p1z1V</string>
+    <string name="URL">https://aplicaciones.comsanjuan.com/WsCsjInfo/servicios.asmx?WSDL</string>
+
+    <string name="cargando">Cargando...</string>
+    <string name="txtNombre">Escriba su nombre</string>
+    <string name="txtDocumento">Escriba su número de DNI</string>
+    <string name="txtAlmacen">Escriba el número de su almacén</string>
+    <string name="txtContraseña">Escriba su contraseña</string>
+    <string name="txtNumeroFactura">Factura del proveedor</string>
+    <string name="txtNombreProveedor">Proveedor</string>
+    <string name="txtObservacion">Observación</string>
+    <string name="txtGuiaTransportista">Guia del transportista</string>
+    <string name="btnGuardar">Guardar</string>
+    <string name="btnRegistrar">Registrar</string>
+    <string name="btnIngresar">Ingresar</string>
+    <string name="txtOrdenCompra">Escriba el número de orden de compra</string>
+    <string name="codigo">Código</string>
+    <string name="codigoFabrica">Código fábrica</string>
+    <string name="busquedaProducto">Código CSJ, Código EAN o Descripción</string>
+    <string name="txtNombreProductoNuevo">Nombre del producto</string>
+    <string name="txtCodigoEanProductoNuevo">Código de EAN</string>
+    <string name="txtUnidadProductoNuevo">Unidad</string>
+    <string name="txtCodigoCantidadProductoNuevo">Cantidad</string>
+    <string name="IngresarObservacion">Ingrese una observación (Opcional)</string>
+    <string name="codigoEAN">Código EAN</string>
+    <string name="txtRecepcionado">Recepcionado por</string>
+    <string name="txtRevisado">Revisado por</string>
+    <string name="txtAprobado">Aprobado por</string>
+    <string name="FechaVencimiento">Ingrese fecha vencimiento (Opcional)</string>
+    <string name="Lote">Ingrese lote (Opcional)</string>
+</resources>
