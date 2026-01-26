@@ -13,12 +13,11 @@
         app:errorTextAppearance="@style/Widget.Design.TextInputLayout"
         app:errorTextColor="@color/error">
 
-        <br.com.sapereaude.maskedEditText.MaskedEditText
+        <com.vicmikhailau.maskededittext.MaskedEditText
             android:id="@+id/oc_txtOrdenCompra"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="numberSigned"
-            app:allowed_chars="1234567890"
             app:mask="0001-000#####"/>
 
     </com.google.android.material.textfield.TextInputLayout>

@@ -4,7 +4,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -15,15 +14,16 @@ import android.widget.Button;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.Gson;
+import com.sales.metelo_facil.Interfaz.APIService;
+import com.sales.metelo_facil.Interfaz.RetrofitClient;
 import com.sales.metelo_facil.Modelos.Usuario;
 
-import org.ksoap2.SoapEnvelope;
-import org.ksoap2.serialization.SoapObject;
-import org.ksoap2.serialization.SoapSerializationEnvelope;
-import org.ksoap2.transport.HttpTransportSE;
+import java.util.HashMap;
+import java.util.Map;
 
-import java.io.IOException;
-import java.net.SocketTimeoutException;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -78,7 +78,7 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (validarUsuario() && validarContraseña()){
-                    new validarUsuario().execute();
+                    validarUsuarioRetrofit();
                 }
             }
         });
@@ -162,79 +162,48 @@ public class LoginActivity extends AppCompatActivity {
         alertDialog.show();
     }
 
-    class validarUsuario extends AsyncTask{
-        String usuario, contraseña, key, errorWS;
-        Usuario obj_usuario;
+    private void validarUsuarioRetrofit() {
+        mostrarProgressBar();
+        String usuario = txtUsuario.getText().toString();
+        String contraseña = txtContraseña.getText().toString();
+        String key = getString(R.string.key);
+        String url = getString(R.string.URL);
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-            usuario = txtUsuario.getText().toString();
-            contraseña = txtContraseña.getText().toString();
-            key = getString(R.string.key);
-        }
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
+        Map<String, String> credenciales = new HashMap<>();
+        credenciales.put("documento", usuario);
+        credenciales.put("password", contraseña);
+        credenciales.put("key", key);
 
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/json_validarUsuario";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "json_validarUsuario";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-                respuesta.addProperty("documento", usuario);
-                respuesta.addProperty("contraseña", contraseña);
-                respuesta.addProperty("key", key);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                String jsonResultado = sobre.getResponse().toString();
-                if (!jsonResultado.equals("null")){
-                    obj_usuario = new Usuario();
-                    obj_usuario = gson.fromJson(jsonResultado, Usuario.class);
-
-                    if (!obj_usuario.getActivo()){
-                        errorWS = "El usuario está desactivado.";
-                        cancel(true);
+        Call<Usuario> call = service.validarUsuario(credenciales);
+        call.enqueue(new Callback<Usuario>() {
+            @Override
+            public void onResponse(Call<Usuario> call, Response<Usuario> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    Usuario obj_usuario = response.body();
+                    if (obj_usuario.getActivo()) {
+                        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                        intent.putExtra("usuario", obj_usuario);
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        mostrarAlerta("El usuario está desactivado.");
+                    }
+                } else {
+                    if (response.code() == 401) {
+                         mostrarAlerta("Usuario o contraseña incorrecto.");
+                    } else {
+                         mostrarAlerta("Error en el servidor: " + response.code());
                     }
                 }
-                else {
-                    errorWS = "Usuario o contraseña incorrecto.";
-                    cancel(true);
-                }
             }
-            catch (SocketTimeoutException exc){
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            }
-            catch (IOException exc){
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            }catch (Exception ex){
-                errorWS = ex.getMessage();
-                cancel(true);
-            }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-            intent.putExtra("usuario", obj_usuario);
-            startActivity(intent);
-            finish();
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS);
-        }
+            @Override
+            public void onFailure(Call<Usuario> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage());
+            }
+        });
     }
 }

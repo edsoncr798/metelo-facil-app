@@ -5,28 +5,24 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.Toast;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.sales.metelo_facil.Interfaz.APIService;
+import com.sales.metelo_facil.Interfaz.RetrofitClient;
 
-import org.ksoap2.SoapEnvelope;
-import org.ksoap2.serialization.SoapObject;
-import org.ksoap2.serialization.SoapPrimitive;
-import org.ksoap2.serialization.SoapSerializationEnvelope;
-import org.ksoap2.transport.HttpTransportSE;
+import java.util.HashMap;
+import java.util.Map;
 
-import java.io.IOException;
-import java.net.SocketTimeoutException;
-import java.util.Locale;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class RegistrarActivity extends AppCompatActivity {
     private TextInputEditText txtNombre, txtDocumento, txtAlmacen, txtContraseña;
@@ -95,7 +91,7 @@ public class RegistrarActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (validarNombre() && validarDocumento() && validarAlmacen() && validarContraseña()){
-                    new registrarUsuario().execute();
+                    registrarUsuarioRetrofit();
                 }
             }
         });
@@ -217,82 +213,51 @@ public class RegistrarActivity extends AppCompatActivity {
         }
     }
 
-    class registrarUsuario extends AsyncTask {
-        String nombre, dni, almacen, contraseña, key, respuestaWS, errorWS;
+    private void registrarUsuarioRetrofit() {
+        mostrarProgressBar();
+        String nombre = txtNombre.getText().toString().toUpperCase();
+        String dni = txtDocumento.getText().toString();
+        String almacen = txtAlmacen.getText().toString();
+        String contraseña = txtContraseña.getText().toString();
+        String key = getString(R.string.key);
+        String url = getString(R.string.URL);
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-            nombre = txtNombre.getText().toString().toUpperCase();
-            dni = txtDocumento.getText().toString();
-            almacen = txtAlmacen.getText().toString();
-            contraseña = txtContraseña.getText().toString();
-            key = getString(R.string.key);
-        }
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
+        Map<String, String> usuario = new HashMap<>();
+        usuario.put("nombre", nombre);
+        usuario.put("documento", dni);
+        usuario.put("almacen", almacen);
+        usuario.put("password", contraseña);
+        usuario.put("key", key);
 
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/nuevoUsuario";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "nuevoUsuario";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-                respuesta.addProperty("nombre", nombre);
-                respuesta.addProperty("documento", dni);
-                respuesta.addProperty("almacen", almacen);
-                respuesta.addProperty("contraseña", contraseña);
-                respuesta.addProperty("key", key);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                if (!respuestaWS.equals("Usuario creado exitosamente.")) {
-                    errorWS = respuestaWS;
-                    cancel(true);
+        Call<Map<String, Object>> call = service.crearUsuario(usuario);
+        call.enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> body = response.body();
+                    String message = (String) body.get("message");
+                    AlertDialog.Builder builder = new AlertDialog.Builder(RegistrarActivity.this);
+                    builder.setTitle("Aviso");
+                    builder.setMessage(message);
+                    builder.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            finish();
+                        }
+                    });
+                    builder.show();
+                } else {
+                     mostrarAlerta("Error en el servidor: " + response.code());
                 }
             }
-            catch (SocketTimeoutException exc){
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            }
-            catch (IOException exc){
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            }catch (Exception ex){
-                errorWS = ex.getMessage();
-                cancel(true);
-            }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            AlertDialog.Builder builder = new AlertDialog.Builder(RegistrarActivity.this);
-            builder.setTitle("Aviso");
-            builder.setMessage(respuestaWS);
-            builder.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    finish();
-                }
-            });
-            alertDialog = builder.create();
-            alertDialog.show();
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS);
-        }
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage());
+            }
+        });
     }
 }

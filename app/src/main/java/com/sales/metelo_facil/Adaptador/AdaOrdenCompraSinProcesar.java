@@ -2,7 +2,6 @@ package com.sales.metelo_facil.Adaptador;
 
 import android.content.Context;
 import android.content.DialogInterface;
-import android.os.AsyncTask;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,25 +17,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-import com.sales.metelo_facil.MainActivity;
+import com.sales.metelo_facil.Interfaz.APIService;
+import com.sales.metelo_facil.Interfaz.RetrofitClient;
 import com.sales.metelo_facil.Modelos.DetalleOrdenCompra;
-import com.sales.metelo_facil.Modelos.ordenCompraNuevo;
-import com.sales.metelo_facil.Modelos.ordenCompraPendiente;
 import com.sales.metelo_facil.Modelos.ordenCompraSinProcesar;
 import com.sales.metelo_facil.R;
 
-import org.ksoap2.SoapEnvelope;
-import org.ksoap2.serialization.SoapObject;
-import org.ksoap2.serialization.SoapPrimitive;
-import org.ksoap2.serialization.SoapSerializationEnvelope;
-import org.ksoap2.transport.HttpTransportSE;
-
-import java.io.IOException;
-import java.lang.reflect.Type;
-import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AdaOrdenCompraSinProcesar extends RecyclerView.Adapter<AdaOrdenCompraSinProcesar.ViewHolderOrdenCompraSinProcesar> {
     private Context context;
@@ -100,7 +92,7 @@ public class AdaOrdenCompraSinProcesar extends RecyclerView.Adapter<AdaOrdenComp
         holder.btnVistaPrevia.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                new buscar_ordenCompra(ordenComprasSinProcesar.get(holder.getAdapterPosition()).getNumeroOrdenCompra()).execute();
+                buscarOrdenCompraRetrofit(ordenComprasSinProcesar.get(holder.getAdapterPosition()).getNumeroOrdenCompra());
             }
         });
     }
@@ -161,71 +153,30 @@ public class AdaOrdenCompraSinProcesar extends RecyclerView.Adapter<AdaOrdenComp
         }
     }
 
-    class buscar_ordenCompra extends AsyncTask {
-        String ordenCompraBuscar, respuestaWS, errorWS;
-        ArrayList<DetalleOrdenCompra> detalleOrdenCompra;
+    private void buscarOrdenCompraRetrofit(String ordenCompraBuscar) {
+        mostrarProgressBar();
+        String url = context.getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public buscar_ordenCompra(String ordenCompraBuscar) {
-            this.ordenCompraBuscar = ordenCompraBuscar;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-            detalleOrdenCompra = new ArrayList<>();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/json_obtener_detalle";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "json_obtener_detalle";
-            String URL = context.getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-                respuesta.addProperty("numero_ordencompra", ordenCompraBuscar);
-                respuesta.addProperty("numeroAlmacen", almacen);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                String jsonResultado = sobre.getResponse().toString();
-                if (!jsonResultado.equals("null")) {
-                    Type type = new TypeToken<List<DetalleOrdenCompra>>() {
-                    }.getType();
-                    detalleOrdenCompra = gson.fromJson(jsonResultado, type);
+        Call<List<DetalleOrdenCompra>> call = service.obtenerDetalleOrden(ordenCompraBuscar, almacen);
+        call.enqueue(new Callback<List<DetalleOrdenCompra>>() {
+            @Override
+            public void onResponse(Call<List<DetalleOrdenCompra>> call, Response<List<DetalleOrdenCompra>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    ArrayList<DetalleOrdenCompra> detalleOrdenCompra = (ArrayList<DetalleOrdenCompra>) response.body();
+                    mostrarDetalleSinProcesar(detalleOrdenCompra);
+                } else {
+                    mostrarAlerta("Error al obtener detalle.", "Error");
                 }
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            mostrarDetalleSinProcesar(detalleOrdenCompra);
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Error");
-        }
+            @Override
+            public void onFailure(Call<List<DetalleOrdenCompra>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Error");
+            }
+        });
     }
 
     private void mostrarAlerta(String mensaje, String tipo) {

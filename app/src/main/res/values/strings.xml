@@ -1,7 +1,9 @@
 <resources>
-    <string name="app_name">Mételo Rápido</string>
+    <string name="app_name">CSJ-Metelo Ya</string>
+
     <string name="key">DNgEOP2fbEW7ozQJ7plKVIJDbvq09Hau5EIwYqhEZmHSavmPYlr86EoV2p1z1V</string>
-    <string name="URL">https://aplicaciones.comsanjuan.com/WsCsjInfo/servicios.asmx?WSDL</string>
+    <string name="URL">https://api.comsanjuan.com:8443/</string>
+<!--    <string name="URL">https://aplicaciones.comsanjuan.com/WsCsjInfo/servicios.asmx?WSDL</string> &ndash;&gt;-->
 
     <string name="cargando">Cargando...</string>
     <string name="txtNombre">Escriba su nombre</string>

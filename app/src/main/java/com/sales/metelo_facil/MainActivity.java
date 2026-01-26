@@ -6,7 +6,6 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,7 +21,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.PermissionChecker;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -39,6 +37,7 @@ import com.sales.metelo_facil.Adaptador.AdaOrdenCompraTerminado;
 import com.sales.metelo_facil.FormatoPDF.ControlAlmacenPDF;
 import com.sales.metelo_facil.FormatoPDF.controlAlmacenExcel;
 import com.sales.metelo_facil.Interfaz.APIService;
+import com.sales.metelo_facil.Interfaz.RetrofitClient;
 import com.sales.metelo_facil.Modelos.DetalleOrdenCompra;
 import com.sales.metelo_facil.Modelos.Foto;
 import com.sales.metelo_facil.Modelos.Usuario;
@@ -47,29 +46,24 @@ import com.sales.metelo_facil.Modelos.ordenCompraPendiente;
 import com.sales.metelo_facil.Modelos.ordenCompraSinProcesar;
 import com.sales.metelo_facil.Modelos.ordenCompraTerminado;
 
-import org.ksoap2.SoapEnvelope;
-import org.ksoap2.serialization.SoapObject;
-import org.ksoap2.serialization.SoapPrimitive;
-import org.ksoap2.serialization.SoapSerializationEnvelope;
-import org.ksoap2.transport.HttpTransportSE;
-
 import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.Type;
-import java.net.SocketTimeoutException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-import br.com.sapereaude.maskedEditText.MaskedEditText;
+import com.vicmikhailau.maskededittext.MaskedEditText;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity implements APIService {
     private Integer idResponsable;
@@ -179,11 +173,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
                             }.getType();
                             detalleOrdenCompra = gson.fromJson(ingresoListJsonString, type);
 
-                            /*fotosListJsonString = sharedPreferencesFotos.getString("fotos_Info", "");
-                            Type typeS = new TypeToken<List<Foto>>() {
-                            }.getType();
-                            fotos = gson.fromJson(fotosListJsonString, typeS);*/
-
                             ordenCJsonString = sharedPreferencesOrdenC.getString("orden_Info", "");
                             Type typeS = new TypeToken<ordenCompraNuevo>() {
                             }.getType();
@@ -223,7 +212,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
                                         @Override
                                         public void onClick(View view) {
                                             sharedPreferencesIngreso.edit().clear().commit();
-                                            //sharedPreferencesFotos.edit().clear().commit();
                                             sharedPreferencesOrdenC.edit().clear().commit();
                                             ordenCompra = null;
                                             rvItemsOrdenCompra.setAdapter(null);
@@ -260,7 +248,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
 
             alertDialog.show();
         } else {
-            new buscarSinProcesar().execute();
+            buscarSinProcesarRetrofit();
         }
     }
 
@@ -291,10 +279,11 @@ public class MainActivity extends AppCompatActivity implements APIService {
                 break;
 
             case R.id.menuGuardarWeb:
+                // Actualizar item control almacen
                 if (ordenCompra != null) {
-                    new actualizarItemControlAlmacen(ordenCompra.getIdOrdenCompra(), gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro)).execute();
+                    actualizarItemControlAlmacenRetrofit(ordenCompra.getIdOrdenCompra(), gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro));
                 } else {
-                    new actualizarItemControlAlmacen(pendiente.ordenCompra.getIdOrdenCompra(), gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro)).execute();
+                    actualizarItemControlAlmacenRetrofit(pendiente.ordenCompra.getIdOrdenCompra(), gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro));
                 }
 
                 break;
@@ -310,6 +299,24 @@ public class MainActivity extends AppCompatActivity implements APIService {
     public Call<ResponseBody> uploadMultiFile(MultipartBody.Part[] files, RequestBody id_ProductoNuevo) {
         return null;
     }
+
+    // Métodos Retrofit Interface (No utilizados directamente aqui, pero necesarios por 'implements APIService')
+    // Es posible que 'implements APIService' sea innecesario si usamos RetrofitClient, pero lo mantengo por compatibilidad si algo lo usa.
+    // De hecho, deberia implementar los metodos de la interfaz APIService, pero lanzaran UnsupportedOperationException o return null.
+    // Dado que estamos usando RetrofitClient.create(APIService.class), esta clase no necesita implementar APIService.
+    // Voy a eliminar 'implements APIService' y sus métodos override si no son necesarios, pero para no romper mucho código
+    // dejaré la implementación vacía de los métodos nuevos.
+    
+    @Override public Call<Map<String, Object>> crearUsuario(Map<String, String> usuario) { return null; }
+    @Override public Call<Usuario> validarUsuario(Map<String, String> credenciales) { return null; }
+    @Override public Call<List<DetalleOrdenCompra>> obtenerDetalleOrden(String numeroOrden, String numeroAlmacen) { return null; }
+    @Override public Call<List<DetalleOrdenCompra>> obtenerDetalleGuardado(int idControlAlmacen) { return null; }
+    @Override public Call<ordenCompraNuevo> guardarControl(Map<String, Object> body) { return null; }
+    @Override public Call<Map<String, String>> actualizarItem(Map<String, Object> body) { return null; }
+    @Override public Call<Map<String, String>> finalizarControl(Map<String, Object> body) { return null; }
+    @Override public Call<List<ordenCompraTerminado>> listarTerminados(String almacen, String fecha) { return null; }
+    @Override public Call<List<ordenCompraPendiente>> listarPendientes(String almacen) { return null; }
+    @Override public Call<List<ordenCompraSinProcesar>> listarSinProcesar(String almacen) { return null; }
 
     private void mostrarDialogoBuscar(String exportar){
         fechaSeleccionada = "";
@@ -341,9 +348,9 @@ public class MainActivity extends AppCompatActivity implements APIService {
                         if (fechaSeleccionada.equals("")) {
                             SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
                             String fecha = sdf.format(new Date(calendar.getDate()));
-                            new buscarTerminados(almacenResponsable, fecha).execute();
+                            buscarTerminadosRetrofit(almacenResponsable, fecha);
                         } else {
-                            new buscarTerminados(almacenResponsable, fechaSeleccionada).execute();
+                            buscarTerminadosRetrofit(almacenResponsable, fechaSeleccionada);
                         }
                         dialogo_buscar.dismiss();
                     }
@@ -530,10 +537,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
     private void mostrarProductoNuevo() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = getLayoutInflater().inflate(R.layout.producto_nuevo, null);
-        /*sliderView = view.findViewById(R.id.imageSlider);
-        btnAgregarFoto = view.findViewById(R.id.nuevo_btnAgregarFoto);
-        btnEliminarFoto = view.findViewById(R.id.nuevo_btnEliminarFoto);
-        btnSubirFoto = view.findViewById(R.id.nuevo_btnSubirFoto);*/
+        
         nuevo_tilDescripcion = view.findViewById(R.id.nuevo_tilDescripcion);
         nuevo_tilCodigoEAN = view.findViewById(R.id.nuevo_tilCodigoEan);
         nuevo_tilUnidad = view.findViewById(R.id.nuevo_tilUnidad);
@@ -552,56 +556,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         nuevo_txtUnidad.addTextChangedListener(new MainActivity.validacionTextWatcher(nuevo_txtUnidad));
         nuevo_txtCantidad.addTextChangedListener(new MainActivity.validacionTextWatcher(nuevo_txtCantidad));
 
-        /*adapter = new AdaSlider(this);
-        sliderView.setSliderAdapter(adapter);
-        sliderView.setIndicatorAnimation(IndicatorAnimationType.WORM);
-        sliderView.setSliderTransformAnimation(SliderAnimations.SIMPLETRANSFORMATION);
-        //sliderView.setAutoCycleDirection(SliderView.AUTO_CYCLE_DIRECTION_BACK_AND_FORTH);
-        sliderView.setIndicatorSelectedColor(Color.WHITE);
-        sliderView.setIndicatorUnselectedColor(Color.GRAY);
-        //sliderView.setScrollTimeInSec(3);
-        //sliderView.setAutoCycle(true);
-        sliderView.startAutoCycle();*/
-
-        /*nuevo_txtFechaVencimiento.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                fechaSeleccionada = "";
-                AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-                View viewC = getLayoutInflater().inflate(R.layout.fecha_calendario, null);
-                calendar = viewC.findViewById(R.id.BuscarCalFecha);
-                builder.setView(viewC).setPositiveButton("ACEPTAR", null)
-                        .setNegativeButton("Cancelar", null)
-                        .setCancelable(true);
-                dialogoCalendario = builder.create();
-                dialogoCalendario.setTitle("Seleccione la fecha de vencimiento");
-
-                calendar.setOnDateChangeListener(new CalendarView.OnDateChangeListener() {
-                    @Override
-                    public void onSelectedDayChange(@NonNull CalendarView calendarView, int año, int mes, int dia) {
-                        int _mes = mes + 1;
-                        fechaSeleccionada =String.format("%02d", dia) + "-" + String.format("%02d", _mes) + "-" + año;
-                    }
-                });
-
-                dialogoCalendario.setOnShowListener(new DialogInterface.OnShowListener() {
-                    @Override
-                    public void onShow(DialogInterface dialogInterface) {
-                        Button button = ((AlertDialog) dialogoCalendario).getButton(AlertDialog.BUTTON_POSITIVE);
-                        button.setOnClickListener(new View.OnClickListener() {
-                            @Override
-                            public void onClick(View view) {
-                                nuevo_txtFechaVencimiento.setText(fechaSeleccionada);
-                                dialogoCalendario.dismiss();
-                            }
-                        });
-                    }
-                });
-
-                dialogoCalendario.show();
-            }
-        });*/
-
         builder.setView(view).setPositiveButton("GUARDAR", null)
                 .setNegativeButton("CANCELAR", null)
                 .setCancelable(false);
@@ -616,7 +570,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (validar_nuevoDescripcion() && validar_nuevoCodigoFabrica() && validar_nuevoUnidad() && validar_nuevoCantidad()) {
-                            //if (adapter.getCount() > 0) {
+                            
                             DetalleOrdenCompra nuevo = new DetalleOrdenCompra();
                             nuevo.setNuevo(true);
                             nuevo.setCodigoEAN(nuevo_txtCodigoEAN.getText().toString());
@@ -639,91 +593,25 @@ public class MainActivity extends AppCompatActivity implements APIService {
                             bnGuardar.setItemIconTintList(ContextCompat.getColorStateList(MainActivity.this, R.color.drawer_item));
                             bnGuardar.setItemTextColor(ContextCompat.getColorStateList(MainActivity.this, R.color.drawer_item));
 
-                                /*fotosListJsonString = gson.toJson(fotos);
-                                SharedPreferences.Editor editor = sharedPreferencesFotos.edit();
-                                editor.putString("fotos_Info", fotosListJsonString);
-                                editor.commit();*/
-
                             SharedPreferences.Editor editorI = sharedPreferencesIngreso.edit();
                             editorI.putString("ingreso_Info", gson.toJson(adaDetalleOrdenCompra.detalleOrdenCompras));
                             editorI.commit();
-
-                            //adapter = null;
 
                             dialogo_ProductoNuevo.dismiss();
 
                             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                            /*} else {
-                                mostrarAlerta("Debe adjuntar por lo menos una imagen.", "Aviso");
-                            }*/
                         }
                     }
                 });
             }
         });
 
-        /*btnAgregarFoto.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (TinenePermiso) {
-                    File folder = new File(getApplicationContext().getExternalMediaDirs()[0].getAbsolutePath(), CarpetaImagen);
-                    if (!folder.exists()) {
-                        folder.mkdirs();
-                    }
-                    NombreImagen = (System.currentTimeMillis() / 1000) + ".jpg";
-                    RutaImagen = folder + File.separator + NombreImagen;
-                    imagen = new File(RutaImagen);
-
-                    Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                    takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                    takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, FileProvider.getUriForFile(MainActivity.this, getApplicationContext().getPackageName() + ".provider", imagen));
-                    //Uri.fromFile(imagen));
-
-                    if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
-                        startActivityForResult(takePictureIntent, 100);
-                    }
-                } else {
-                    ObtenerPermisos();
-                }
-            }
-        });
-
-        btnSubirFoto.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (TinenePermiso) {
-                    File folder = new File(getApplicationContext().getExternalMediaDirs()[0].getAbsolutePath(), CarpetaImagen);
-                    if (!folder.exists()) {
-                        folder.mkdirs();
-                    }
-                    NombreImagen = (System.currentTimeMillis() / 1000) + ".jpg";
-                    RutaImagen = folder + File.separator + NombreImagen;
-                    imagen = new File(RutaImagen);
-                    Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-                    intent.setType("image/");
-                    startActivityForResult(intent.createChooser(intent, "Seleccione la aplicación"), 10);
-                }
-            }
-        });
-
-        btnEliminarFoto.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (adapter.getCount() - 1 >= 0) {
-                    adapter.deleteItem(adapter.getCount() - 1);
-                    fotos.remove(fotos.size() - 1);
-                }
-            }
-        });
-
-        ObtenerPermisos();*/
         dialogo_ProductoNuevo.show();
     }
 
     private void ObtenerPermisos() {
-        if (//(ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) ||
-                (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) &&
+        if ((ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) &&
                         (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)) {
             DialogoAlerta();
         } else {
@@ -738,7 +626,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
         dialogo.setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
-                requestPermissions(new String[]{//Manifest.permission.CAMERA,
+                requestPermissions(new String[]{
                                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
                                 Manifest.permission.READ_EXTERNAL_STORAGE},
                         666);
@@ -766,7 +654,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (validarOrdenCompra()) {
-                            new buscar_ordenCompra(txtOrdenCompra.getText().toString()).execute();
+                            buscarOrdenCompraRetrofit(txtOrdenCompra.getText().toString());
                             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
                         }
@@ -784,7 +672,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         });
         dialogo_buscar.show();
         txtOrdenCompra.requestFocus();
-        //dialogo_buscar.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
 
     private void mostrarDetalleIngreso() {
@@ -793,7 +680,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         tilNumeroFactura = view.findViewById(R.id.di_tilNumeroFactura);
         tilGuiaTransportista = view.findViewById(R.id.di_tilGuiaTransportista);
         tilNombreProveedor = view.findViewById(R.id.di_tilNombreProveedor);
-        //tilObservacion = view.findViewById(R.id.di_tilObservacion);
         txtNumeroFactura = view.findViewById(R.id.di_txtNumeroFactura);
         txtGuiaTransportista = view.findViewById(R.id.di_txtGuiaTranspor);
         txtNombreProveedor = view.findViewById(R.id.di_txtNombreProveedor);
@@ -805,7 +691,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         txtNumeroFactura.addTextChangedListener(new validacionTextWatcher(txtNumeroFactura));
         txtGuiaTransportista.addTextChangedListener(new validacionTextWatcher(txtGuiaTransportista));
         txtNombreProveedor.addTextChangedListener(new validacionTextWatcher(txtNombreProveedor));
-        //txtObservacion.addTextChangedListener(new MainActivity.validacionTextWatcher(txtObservacion));
 
         dialogo_detalles.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override
@@ -815,19 +700,14 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (validarNumeroFactura() && validarGuiaTranspor() && validarNombreProveedor()) {
-                            if (sinProcesar == null) {
-                                new guardarControlAlmacen(txtOrdenCompra.getText().toString(),
-                                        txtNombreProveedor.getText().toString().toUpperCase(),
-                                        txtNumeroFactura.getText().toString().toUpperCase(),
-                                        txtGuiaTransportista.getText().toString().toUpperCase(),
-                                        ingresoListJsonString).execute();
-                            } else {
-                                new guardarControlAlmacen(sinProcesar.getNumOrdenCompra(),
-                                        txtNombreProveedor.getText().toString().toUpperCase(),
-                                        txtNumeroFactura.getText().toString().toUpperCase(),
-                                        txtGuiaTransportista.getText().toString().toUpperCase(),
-                                        ingresoListJsonString).execute();
-                            }
+                            String numOC = (sinProcesar == null) ? txtOrdenCompra.getText().toString() : sinProcesar.getNumOrdenCompra();
+                            guardarControlAlmacenRetrofit(
+                                    numOC,
+                                    txtNombreProveedor.getText().toString().toUpperCase(),
+                                    txtNumeroFactura.getText().toString().toUpperCase(),
+                                    txtGuiaTransportista.getText().toString().toUpperCase(),
+                                    ingresoListJsonString
+                            );
 
                             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
@@ -838,7 +718,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         });
 
         dialogo_detalles.show();
-        //dialogo_detalles.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
     }
 
     private void mostrarDetalleIngreso2() {
@@ -867,19 +746,14 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (validar_revisado() && validar_aprobado()) {
-                            if (ordenCompra == null) {
-                                new finalizarControlAlmacen(ordenCompraPendientes.get(pendiente.indiceSeleccionado).getID(),
-                                        txtObservacion.getText().toString().toUpperCase(),
-                                        txtRevisado.getText().toString().toUpperCase(),
-                                        txtAprobado.getText().toString().toUpperCase(),
-                                        gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro)).execute();
-                            } else {
-                                new finalizarControlAlmacen(ordenCompra.getIdOrdenCompra(),
-                                        txtObservacion.getText().toString().toUpperCase(),
-                                        txtRevisado.getText().toString().toUpperCase(),
-                                        txtAprobado.getText().toString().toUpperCase(),
-                                        gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro)).execute();
-                            }
+                            int idControl = (ordenCompra == null) ? ordenCompraPendientes.get(pendiente.indiceSeleccionado).getID() : ordenCompra.getIdOrdenCompra();
+                            finalizarControlAlmacenRetrofit(
+                                    idControl,
+                                    txtObservacion.getText().toString().toUpperCase(),
+                                    txtRevisado.getText().toString().toUpperCase(),
+                                    txtAprobado.getText().toString().toUpperCase(),
+                                    gson.toJson(adaDetalleOrdenCompra.detalleOrdenComprasNoFiltro)
+                            );
 
                             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
@@ -892,370 +766,200 @@ public class MainActivity extends AppCompatActivity implements APIService {
         dialogo_detalles2.show();
     }
 
-    class finalizarControlAlmacen extends AsyncTask {
-        String respuestaWS, errorWS, observacion, revisado, aprobado, jsonDetalleControlAlma;
-        int idControlAlmacen;
+    // RETROFIT METHODS
 
-        public finalizarControlAlmacen(int idControlAlmacen, String observacion, String revisado, String aprobado, String jsonDetalleControlAlma) {
-            this.idControlAlmacen = idControlAlmacen;
-            this.observacion = observacion;
-            this.revisado = revisado;
-            this.aprobado = aprobado;
-            this.jsonDetalleControlAlma = jsonDetalleControlAlma;
-        }
+    private void finalizarControlAlmacenRetrofit(int idControlAlmacen, String observacion, String revisado, String aprobado, String jsonDetalleControlAlma) {
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
+        
+        Map<String, Object> body = new HashMap<>();
+        body.put("idControlAlmacen", idControlAlmacen);
+        body.put("observacion", observacion);
+        body.put("revisado", revisado);
+        body.put("aprobado", aprobado);
+        // Parsing JSON string to List object if possible, but API accepts list directly.
+        // If jsonDetalleControlAlma is a JSON string, we should probably parse it back to object
+        // or just pass it if the API accepts string. Docs say "Puede ser array o string JSON".
+        // Let's pass the List object if we have it, but here we received the string.
+        // We will try to parse it to list to send as array.
+        Type type = new TypeToken<List<DetalleOrdenCompra>>() {}.getType();
+        List<DetalleOrdenCompra> list = gson.fromJson(jsonDetalleControlAlma, type);
+        body.put("jsonDetalleControlAlma", list);
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-        }
+        Call<Map<String, String>> call = service.finalizarControl(body);
+        call.enqueue(new Callback<Map<String, String>>() {
+            @Override
+            public void onResponse(Call<Map<String, String>> call, Response<Map<String, String>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful()) {
+                    dialogo_detalles2.dismiss();
+                    sharedPreferencesIngreso.edit().clear().commit();
+                    sharedPreferencesOrdenC.edit().clear().commit();
+                    
+                    String msg = response.body() != null ? response.body().get("message") : "Proceso finalizado correctamente.";
+                    mostrarAlerta(msg, "Aviso");
 
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/finalizarIngresoAlmacen";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "finalizarIngresoAlmacen";
-            String URL = getString(R.string.URL);
+                    tilBusqueda.setVisibility(View.GONE);
+                    bnGuardar.setVisibility(View.GONE);
+                    menuSuperior.findItem(R.id.menuNumeroControl).setTitle("");
+                    menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(false);
+                    menuSuperior.findItem(R.id.menuBorrar).setEnabled(false);
 
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("idControlAlmacen", idControlAlmacen);
-                respuesta.addProperty("observacion", observacion);
-                respuesta.addProperty("revisado", revisado);
-                respuesta.addProperty("aprobado", aprobado);
-                respuesta.addProperty("jsonDetalleControlAlma", jsonDetalleControlAlma);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+                    rvItemsOrdenCompra.setAdapter(null);
+                } else {
+                    mostrarAlerta("Error: " + response.code(), "Aviso");
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            dialogo_detalles2.dismiss();
-
-            sharedPreferencesIngreso.edit().clear().commit();
-            sharedPreferencesOrdenC.edit().clear().commit();
-
-            mostrarAlerta(respuestaWS, "Aviso");
-
-            tilBusqueda.setVisibility(View.GONE);
-            bnGuardar.setVisibility(View.GONE);
-            menuSuperior.findItem(R.id.menuNumeroControl).setTitle("");
-            menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(false);
-            menuSuperior.findItem(R.id.menuBorrar).setEnabled(false);
-
-            rvItemsOrdenCompra.setAdapter(null);
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+            @Override
+            public void onFailure(Call<Map<String, String>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
+            }
+        });
     }
 
-    class guardarControlAlmacen extends AsyncTask {
-        String respuestaWS, errorWS, numeroOrdenCompra, nombreProvedor, facturaProveedor, guiaTransportista, jsonDetalleControlAlma;
+    private void guardarControlAlmacenRetrofit(String numeroOrdenCompra, String nombreProvedor, String facturaProveedor, String guiaTransportista, String jsonDetalleControlAlma) {
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public guardarControlAlmacen(String numeroOrdenCompra, String nombreProvedor, String facturaProveedor, String guiaTransportista, String jsonDetalleControlAlma) {
-            this.numeroOrdenCompra = numeroOrdenCompra;
-            this.nombreProvedor = nombreProvedor;
-            this.facturaProveedor = facturaProveedor;
-            this.guiaTransportista = guiaTransportista;
-            this.jsonDetalleControlAlma = jsonDetalleControlAlma;
-        }
+        Map<String, Object> body = new HashMap<>();
+        body.put("idUsuario", idResponsable);
+        body.put("numeroOrdenCompra", numeroOrdenCompra);
+        body.put("nombreProveedor", nombreProvedor);
+        body.put("facturaProveedor", facturaProveedor);
+        body.put("guiaTransportista", guiaTransportista);
+        body.put("Almacen", almacenResponsable);
+        
+        Type type = new TypeToken<List<DetalleOrdenCompra>>() {}.getType();
+        List<DetalleOrdenCompra> list = gson.fromJson(jsonDetalleControlAlma, type);
+        body.put("jsonDetalleControlAlma", list);
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-        }
+        Call<ordenCompraNuevo> call = service.guardarControl(body);
+        call.enqueue(new Callback<ordenCompraNuevo>() {
+            @Override
+            public void onResponse(Call<ordenCompraNuevo> call, Response<ordenCompraNuevo> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    dialogo_detalles.dismiss();
+                    ordenCompra = response.body();
+                    
+                    sharedPreferencesOrdenC.edit().putString("orden_Info", gson.toJson(ordenCompra)).commit();
+                    mostrarAlerta("Guardado exitoso.", "Aviso");
 
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/guardarControlAlmacen";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "guardarControlAlmacen";
-            String URL = getString(R.string.URL);
+                    tilBusqueda.setVisibility(View.VISIBLE);
+                    bnGuardar.setVisibility(View.VISIBLE);
+                    menuSuperior.findItem(R.id.menuNumeroControl).setTitle(ordenCompra.getSerie());
+                    menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(true);
+                    menuSuperior.findItem(R.id.menuBorrar).setEnabled(true);
 
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("idUsuario", idResponsable);
-                respuesta.addProperty("numeroOrdenCompra", numeroOrdenCompra);
-                respuesta.addProperty("nombreProveedor", nombreProvedor);
-                respuesta.addProperty("facturaProveedor", facturaProveedor);
-                respuesta.addProperty("guiaTransportista", guiaTransportista);
-                respuesta.addProperty("Almacen", almacenResponsable);
-                respuesta.addProperty("jsonDetalleControlAlma", jsonDetalleControlAlma);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                sharedPreferencesOrdenC.edit().putString("orden_Info", respuestaWS).commit();
-
-                Type typeS = new TypeToken<ordenCompraNuevo>() {
-                }.getType();
-                ordenCompra = gson.fromJson(respuestaWS, typeS);
-
-                respuestaWS = "Guardado exitoso.";
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+                    recargarRV();
+                } else {
+                    mostrarAlerta("Error: " + response.code(), "Aviso");
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            dialogo_detalles.dismiss();
-
-            mostrarAlerta(respuestaWS, "Aviso");
-
-            tilBusqueda.setVisibility(View.VISIBLE);
-            bnGuardar.setVisibility(View.VISIBLE);
-            menuSuperior.findItem(R.id.menuNumeroControl).setTitle(ordenCompra.getSerie());
-            menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(true);
-            menuSuperior.findItem(R.id.menuBorrar).setEnabled(true);
-
-            recargarRV();
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+            @Override
+            public void onFailure(Call<ordenCompraNuevo> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
+            }
+        });
     }
 
-    class buscarTerminados extends AsyncTask {
-        String respuestaWS, errorWS, almacen, fecha;
+    private void buscarTerminadosRetrofit(String almacen, String fecha) {
+        ordenCompraTerminados = new ArrayList<>();
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public buscarTerminados(String almacen, String fecha) {
-            this.almacen = almacen;
-            this.fecha = fecha;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            ordenCompraTerminados = new ArrayList<ordenCompraTerminado>();
-            mostrarProgressBar();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/jsonMostrarIngresosTerminado";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "jsonMostrarIngresosTerminado";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("almacen", almacen);
-                respuesta.addProperty("fecha", fecha);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                Type typeS = new TypeToken<List<ordenCompraTerminado>>() {
-                }.getType();
-                ordenCompraTerminados = gson.fromJson(respuestaWS, typeS);
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+        Call<List<ordenCompraTerminado>> call = service.listarTerminados(almacen, fecha);
+        call.enqueue(new Callback<List<ordenCompraTerminado>>() {
+            @Override
+            public void onResponse(Call<List<ordenCompraTerminado>> call, Response<List<ordenCompraTerminado>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    ordenCompraTerminados = (ArrayList<ordenCompraTerminado>) response.body();
+                    if (ordenCompraTerminados.size() > 0) {
+                        mostrarTerminados();
+                    } else {
+                        mostrarAlerta("No se encontraron ingresos terminados.", "Aviso");
+                    }
+                } else {
+                    mostrarAlerta("Error: " + response.code(), "Aviso");
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            if (ordenCompraTerminados.size() > 0) {
-                mostrarTerminados();
-            } else {
-                mostrarAlerta("No se encontraron ingresos terminados.", "Aviso");
+            @Override
+            public void onFailure(Call<List<ordenCompraTerminado>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
             }
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+        });
     }
 
-    class buscarPendientes extends AsyncTask {
-        String respuestaWS, errorWS;
+    private void buscarPendientesRetrofit() {
+        ordenCompraPendientes = new ArrayList<>();
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        @Override
-        protected void onPreExecute() {
-            ordenCompraPendientes = new ArrayList<ordenCompraPendiente>();
-            mostrarProgressBar();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/jsonMostrarIngresosPendiente";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "jsonMostrarIngresosPendiente";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("almacen", almacenResponsable);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                Type typeS = new TypeToken<List<ordenCompraPendiente>>() {
-                }.getType();
-                ordenCompraPendientes = gson.fromJson(respuestaWS, typeS);
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+        Call<List<ordenCompraPendiente>> call = service.listarPendientes(almacenResponsable);
+        call.enqueue(new Callback<List<ordenCompraPendiente>>() {
+            @Override
+            public void onResponse(Call<List<ordenCompraPendiente>> call, Response<List<ordenCompraPendiente>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    ordenCompraPendientes = (ArrayList<ordenCompraPendiente>) response.body();
+                    if (ordenCompraPendientes.size() > 0) {
+                        mostrarPendientes();
+                    } else {
+                        mostrarBuscar_oc();
+                    }
+                } else {
+                    mostrarBuscar_oc();
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            if (ordenCompraPendientes.size() > 0) {
-                mostrarPendientes();
-            } else {
-                mostrarBuscar_oc();
+            @Override
+            public void onFailure(Call<List<ordenCompraPendiente>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
             }
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+        });
     }
 
-    class buscarSinProcesar extends AsyncTask {
-        String respuestaWS, errorWS;
+    private void buscarSinProcesarRetrofit() {
+        ordenComprasSinProcesar = new ArrayList<>();
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        @Override
-        protected void onPreExecute() {
-            ordenComprasSinProcesar = new ArrayList<ordenCompraSinProcesar>();
-            mostrarProgressBar();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/jsonMostrarIngresosSinProcesar";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "jsonMostrarIngresosSinProcesar";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("almacen", almacenResponsable);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                Type typeS = new TypeToken<List<ordenCompraSinProcesar>>() {
-                }.getType();
-                ordenComprasSinProcesar = gson.fromJson(respuestaWS, typeS);
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+        Call<List<ordenCompraSinProcesar>> call = service.listarSinProcesar(almacenResponsable);
+        call.enqueue(new Callback<List<ordenCompraSinProcesar>>() {
+            @Override
+            public void onResponse(Call<List<ordenCompraSinProcesar>> call, Response<List<ordenCompraSinProcesar>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful() && response.body() != null) {
+                    ordenComprasSinProcesar = (ArrayList<ordenCompraSinProcesar>) response.body();
+                    if (ordenComprasSinProcesar.size() > 0) {
+                        mostrarSinProcesar();
+                    } else {
+                        buscarPendientesRetrofit();
+                    }
+                } else {
+                    buscarPendientesRetrofit();
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            if (ordenComprasSinProcesar.size() > 0) {
-                mostrarSinProcesar();
-            } else {
-                new buscarPendientes().execute();
+            @Override
+            public void onFailure(Call<List<ordenCompraSinProcesar>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
             }
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+        });
     }
 
     private void mostrarPendientes() {
@@ -1281,7 +985,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (pendiente.indiceSeleccionado >= 0) {
-                            new obtener_detalle_guardado(ordenCompraPendientes.get(pendiente.indiceSeleccionado).getID()).execute();
+                            obtenerDetalleGuardadoRetrofit(ordenCompraPendientes.get(pendiente.indiceSeleccionado).getID());
                         }
                     }
                 });
@@ -1324,8 +1028,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (terminado.indiceSeleccionado >= 0) {
-                            //CODIGO PARA GENERAR PDF
-                            new obtener_detalle_guardado(terminado.getIdSeleccionado()).execute();
+                            obtenerDetalleGuardadoRetrofit(terminado.getIdSeleccionado());
                         }
                     }
                 });
@@ -1366,7 +1069,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     @Override
                     public void onClick(View view) {
                         if (sinProcesar.indiceSeleccionado >= 0) {
-                            new buscar_ordenCompra(sinProcesar.getNumOrdenCompra()).execute();
+                            buscarOrdenCompraRetrofit(sinProcesar.getNumOrdenCompra());
                         }
                     }
                 });
@@ -1377,7 +1080,7 @@ public class MainActivity extends AppCompatActivity implements APIService {
                     public void onClick(View view) {
                         dialogo_detalles2.dismiss();
                         sinProcesar = null;
-                        new buscarPendientes().execute();
+                        buscarPendientesRetrofit();
                     }
                 });
             }
@@ -1386,157 +1089,83 @@ public class MainActivity extends AppCompatActivity implements APIService {
         dialogo_detalles2.show();
     }
 
-    class actualizarItemControlAlmacen extends AsyncTask {
-        String respuestaWS, errorWS, jsonDetalleControlAlma;
-        int idControlAlmacen;
+    private void actualizarItemControlAlmacenRetrofit(int idControlAlmacen, String jsonDetalleControlAlma) {
+        mostrarProgressBar();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public actualizarItemControlAlmacen(int idControlAlmacen, String jsonDetalleControlAlma) {
-            this.idControlAlmacen = idControlAlmacen;
-            this.jsonDetalleControlAlma = jsonDetalleControlAlma;
-        }
+        Map<String, Object> body = new HashMap<>();
+        body.put("idControlAlmacen", idControlAlmacen);
+        Type type = new TypeToken<List<DetalleOrdenCompra>>() {}.getType();
+        List<DetalleOrdenCompra> list = gson.fromJson(jsonDetalleControlAlma, type);
+        body.put("jsonDetalleControlAlma", list);
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/actualizarItemControlAlmacen";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "actualizarItemControlAlmacen";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-
-                respuesta.addProperty("idControlAlmacen", idControlAlmacen);
-                respuesta.addProperty("jsonDetalleControlAlma", jsonDetalleControlAlma);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
+        Call<Map<String, String>> call = service.actualizarItem(body);
+        call.enqueue(new Callback<Map<String, String>>() {
+            @Override
+            public void onResponse(Call<Map<String, String>> call, Response<Map<String, String>> response) {
+                alertDialog.dismiss();
+                if (response.isSuccessful()) {
+                    String msg = response.body() != null ? response.body().get("message") : "Guardado correctamente.";
+                    mostrarAlerta(msg, "Aviso");
+                } else {
+                    mostrarAlerta("Error: " + response.code(), "Aviso");
+                }
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            mostrarAlerta(respuestaWS, "Aviso");
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Aviso");
-        }
+            @Override
+            public void onFailure(Call<Map<String, String>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Aviso");
+            }
+        });
     }
 
-    class obtener_detalle_guardado extends AsyncTask {
-        String respuestaWS, errorWS;
-        int idControlAlmacen;
+    private void obtenerDetalleGuardadoRetrofit(int idControlAlmacen) {
+        mostrarProgressBar();
+        detalleOrdenCompra = new ArrayList<>();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public obtener_detalle_guardado(int idControlAlmacen) {
-            this.idControlAlmacen = idControlAlmacen;
-        }
+        Call<List<DetalleOrdenCompra>> call = service.obtenerDetalleGuardado(idControlAlmacen);
+        call.enqueue(new Callback<List<DetalleOrdenCompra>>() {
+            @Override
+            public void onResponse(Call<List<DetalleOrdenCompra>> call, Response<List<DetalleOrdenCompra>> response) {
+                alertDialog.dismiss();
+                if (dialogo_detalles2 != null) dialogo_detalles2.dismiss();
 
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-            detalleOrdenCompra = new ArrayList<>();
-        }
+                if (response.isSuccessful() && response.body() != null) {
+                    detalleOrdenCompra = (ArrayList<DetalleOrdenCompra>) response.body();
+                    String jsonResultado = gson.toJson(detalleOrdenCompra);
 
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/json_obtener_detalle_Guardado";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "json_obtener_detalle_Guardado";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-                respuesta.addProperty("idControlAlmacen", idControlAlmacen);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                String jsonResultado = sobre.getResponse().toString();
-                if (!jsonResultado.equals("null")) {
                     if (terminado == null) {
                         sharedPreferencesIngreso.edit().putString("ingreso_Info", jsonResultado).commit();
-
-                        Type type = new TypeToken<List<DetalleOrdenCompra>>() {
-                        }.getType();
-                        detalleOrdenCompra = gson.fromJson(jsonResultado, type);
-
                         sharedPreferencesOrdenC.edit().putString("orden_Info", gson.toJson(pendiente.ordenCompra)).commit();
-                    } else {
-                        Type type = new TypeToken<List<DetalleOrdenCompra>>() {
-                        }.getType();
-                        detalleOrdenCompra = gson.fromJson(jsonResultado, type);
+                        
+                        recargarRV();
+                        adaDetalleOrdenCompra.habilitarGuardado();
+
+                        tilBusqueda.setVisibility(View.VISIBLE);
+                        bnGuardar.setVisibility(View.VISIBLE);
+                        menuSuperior.findItem(R.id.menuNumeroControl).setTitle(pendiente.ordenCompra.getSerie());
+                        menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(true);
+                        menuSuperior.findItem(R.id.menuBorrar).setEnabled(true);
+                    } else if (exportar.equals("pdf")){
+                        generarPDF();
+                    }else if (exportar.equals("excel")){
+                        generarExcel();
                     }
+                } else {
+                    mostrarAlerta("Error al cargar detalles.", "Error");
                 }
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
             }
-            return null;
-        }
 
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            dialogo_detalles2.dismiss();
-
-            if (terminado == null) {
-                recargarRV();
-                adaDetalleOrdenCompra.habilitarGuardado();
-
-                tilBusqueda.setVisibility(View.VISIBLE);
-                bnGuardar.setVisibility(View.VISIBLE);
-                menuSuperior.findItem(R.id.menuNumeroControl).setTitle(pendiente.ordenCompra.getSerie());
-                menuSuperior.findItem(R.id.menuGuardarWeb).setEnabled(true);
-                menuSuperior.findItem(R.id.menuBorrar).setEnabled(true);
-            } else if (exportar.equals("pdf")){
-                generarPDF();
-            }else if (exportar.equals("excel")){
-                generarExcel();
+            @Override
+            public void onFailure(Call<List<DetalleOrdenCompra>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Error");
             }
-        }
-
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Error");
-        }
+        });
     }
 
     private void generarExcel(){
@@ -1632,8 +1261,8 @@ public class MainActivity extends AppCompatActivity implements APIService {
                 button.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
-                        ObtenerPermisos();
                         if (tipo.equals("Whatsapp")) {
+                            ObtenerPermisos();
                             writingExcel.appViewExcel();
                             alertDialog.dismiss();
                         } else {
@@ -1655,91 +1284,42 @@ public class MainActivity extends AppCompatActivity implements APIService {
         alertDialog.show();
     }
 
-    class buscar_ordenCompra extends AsyncTask {
-        String ordenCompraBuscar, respuestaWS, errorWS;
+    private void buscarOrdenCompraRetrofit(String ordenCompraBuscar) {
+        mostrarProgressBar();
+        detalleOrdenCompra = new ArrayList<>();
+        String url = getString(R.string.URL);
+        APIService service = RetrofitClient.getClient(url).create(APIService.class);
 
-        public buscar_ordenCompra(String ordenCompraBuscar) {
-            this.ordenCompraBuscar = ordenCompraBuscar;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            mostrarProgressBar();
-            detalleOrdenCompra = new ArrayList<>();
-        }
-
-        @Override
-        protected Object doInBackground(Object[] objects) {
-            String SOAP_ACTION = "http://sanjuancito.com/json_obtener_detalle";
-            String NAMESPACE = "http://sanjuancito.com/";
-            String METHOD_NAME = "json_obtener_detalle";
-            String URL = getString(R.string.URL);
-
-            try {
-                SoapObject respuesta = new SoapObject(NAMESPACE, METHOD_NAME);
-                respuesta.addProperty("numero_ordencompra", ordenCompraBuscar);
-                respuesta.addProperty("numeroAlmacen", almacenResponsable);
-
-                SoapSerializationEnvelope sobre = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-                sobre.dotNet = true;
-                sobre.setOutputSoapObject(respuesta);
-                HttpTransportSE transporte = new HttpTransportSE(URL, 50000);
-                transporte.call(SOAP_ACTION, sobre);
-
-                SoapPrimitive response = (SoapPrimitive) sobre.getResponse();
-                respuestaWS = response.getValue().toString();
-
-                String jsonResultado = sobre.getResponse().toString();
-                if (!jsonResultado.equals("null")) {
-                    sharedPreferencesIngreso.edit().putString("ingreso_Info", ingresoListJsonString).commit();
-                    Type type = new TypeToken<List<DetalleOrdenCompra>>() {
-                    }.getType();
-                    detalleOrdenCompra = gson.fromJson(jsonResultado, type);
-                    ingresoListJsonString = gson.toJson(detalleOrdenCompra);
-                }
-            } catch (SocketTimeoutException exc) {
-                errorWS = "Tiempo de espera agotado. Revise su conexión a internet.";
-                cancel(true);
-            } catch (IOException exc) {
-                errorWS = "Ocurrio un error al momento de capturar los datos. Intentelo nuevamente.";
-                cancel(true);
-            } catch (Exception ex) {
-                errorWS = ex.getMessage();
-                cancel(true);
-            }
-            return null;
-        }
-
-        @Override
-        protected void onPostExecute(Object o) {
-            alertDialog.dismiss();
-            if (detalleOrdenCompra.size() > 0) {
-                if (sinProcesar == null) {
-                    dialogo_buscar.dismiss();
-                } else {
-                    dialogo_detalles2.dismiss();
-                }
-                /*sharedPreferencesOrdenC.edit().putString("orden_Info", txtOrdenCompra.getText().toString()).commit();
-                ordenCompra = txtOrdenCompra.getText().toString();
-
-                ingresoListJsonString = gson.toJson(detalleOrdenCompra);
-                SharedPreferences.Editor editor = sharedPreferencesIngreso.edit();
-                editor.putString("ingreso_Info", ingresoListJsonString);
-                editor.commit();       */
-
-                mostrarDetalleIngreso();
-
-            } else {
+        Call<List<DetalleOrdenCompra>> call = service.obtenerDetalleOrden(ordenCompraBuscar, almacenResponsable);
+        call.enqueue(new Callback<List<DetalleOrdenCompra>>() {
+            @Override
+            public void onResponse(Call<List<DetalleOrdenCompra>> call, Response<List<DetalleOrdenCompra>> response) {
                 alertDialog.dismiss();
-                mostrarAlerta("No se encontró la orden de compra.", "Error");
-            }
-        }
+                if (response.isSuccessful() && response.body() != null) {
+                    detalleOrdenCompra = (ArrayList<DetalleOrdenCompra>) response.body();
+                    ingresoListJsonString = gson.toJson(detalleOrdenCompra);
 
-        @Override
-        protected void onCancelled() {
-            alertDialog.dismiss();
-            mostrarAlerta(errorWS, "Error");
-        }
+                    if (detalleOrdenCompra.size() > 0) {
+                        if (sinProcesar == null) {
+                            dialogo_buscar.dismiss();
+                        } else {
+                            dialogo_detalles2.dismiss();
+                        }
+                        mostrarDetalleIngreso();
+                    } else {
+                        mostrarAlerta("No se encontró la orden de compra.", "Error");
+                    }
+                } else {
+                    mostrarAlerta("No se encontró la orden de compra.", "Error");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<DetalleOrdenCompra>> call, Throwable t) {
+                alertDialog.dismiss();
+                mostrarAlerta("Error de conexión: " + t.getMessage(), "Error");
+            }
+        });
     }
 
     private void filtrarBusqueda() {
@@ -1783,7 +1363,6 @@ public class MainActivity extends AppCompatActivity implements APIService {
         if (detalleOrdenCompra.get(detalleOrdenCompra.size() - 1).getNuevo()) {
             codigoNuego = Integer.parseInt(detalleOrdenCompra.get(detalleOrdenCompra.size() - 1).getCodigo().substring(5)) + 1;
         }
-
         return codigoNuego;
     }
 
